@@ -12,11 +12,9 @@ Each silent, captioned animation runs for 16 seconds. Open a lesson and choose *
 
 | Lesson | What to watch for |
 | --- | --- |
-| [1. Frontend, backend and database](docs/lessons/1.mp4) | Follow a catalog request from the browser to SQLite and back. |
-| [2. Signing in](docs/lessons/2.mp4) | See how password verification leads to a session cookie. |
-| [3. REST APIs](docs/lessons/3.mp4) | Match each HTTP method to a task operation in Relay. |
-| [4. Inside checkout](docs/lessons/4.mp4) | Follow a Folio order through validation and a database transaction. |
-| [5. Live collaboration](docs/lessons/5.mp4) | See how a WebSocket event tells a teammate to refresh the board. |
+| [1. Signing in](docs/lessons/2.mp4) | See how password verification leads to a session cookie. |
+| [2. REST APIs](docs/lessons/3.mp4) | Match each HTTP method to a task operation in Relay. |
+| [3. Live collaboration](docs/lessons/5.mp4) | See how a WebSocket event tells a teammate to refresh the board. |
 
 [Animation source](docs/lessons/render.py) · [Project-specific engineering lessons](#engineering-lessons)
 
