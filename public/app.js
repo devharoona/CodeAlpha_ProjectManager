@@ -12,7 +12,7 @@ import {
   report,
 } from "./ui.js";
 const stages = ["Backlog", "In progress", "Review", "Done"];
-const logo = `<strong class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#75e5be" d="M0 26 12 4h7L7 26zm11 0L23 4h7L18 26z"/></svg>Relay</strong>`;
+const logo = `<strong class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path fill="#c3e2a6" d="M2 14A12 12 0 0 1 14 2h14L16 14Zm0 14V16h14L4 28Zm15-12a11 11 0 0 1 11 11H17Z"/></svg>Relay</strong>`;
 let me,
   board,
   projects,
@@ -31,7 +31,7 @@ const options = (values, current) =>
 function card(t) {
   const user = board.members.find((m) => m.id === t.assignee);
   return `<button draggable="true" class="card" data-act="edit" data-id="${t.id}">
-<span class="row"><small>RL-${t.id}</small><small class="${t.priority}">${t.priority}</small></span>
+<span class="row"><small>RL-${t.id}</small><small class="${t.priority}">${icon(t.priority)}${t.priority}</small></span>
 <strong>${e(t.title)}</strong>${t.label ? `<span class="tag">${e(t.label)}</span>` : ""}
 <span class="row"><small>${t.due ? icon("clock") + " " + t.due : ""} ${icon("chat")} ${board.comments.filter((c) => c.task === t.id).length}</small><span class="avatar" title="${e(user?.name || "Unassigned")}">${user ? user.name.slice(0, 2).toUpperCase() : "–"}</span></span></button>`;
 }
@@ -41,7 +41,7 @@ function columns() {
       const tasks = board.tasks.filter(
         (t) => t.stage === i && (!filter || t.assignee === me.id),
       );
-      return `<section data-stage="${i}"><div class="row"><h2><i></i>${name} <small>${tasks.length}</small></h2><button data-act="add" data-stage="${i}" aria-label="Add to ${name}">${icon("plus")}</button></div>
+      return `<section data-stage="${i}"><div class="row"><h2>${icon(["backlog", "progress", "review", "done"][i])}${name} <small>${tasks.length}</small></h2><button data-act="add" data-stage="${i}" aria-label="Add to ${name}">${icon("plus")}</button></div>
 ${tasks.map(card).join("") || '<p class="empty">No tasks here</p>'}</section>`;
     })
     .join("");
