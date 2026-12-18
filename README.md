@@ -6,6 +6,20 @@ Organize work across private boards. Assign teammates, label tasks, set prioriti
 
 [Mobile screenshot](docs/390.png) · [Engineering walkthrough](docs/engineering.md)
 
+## Video lessons
+
+Each silent, captioned animation runs for 16 seconds. Open a lesson and choose **View raw** or **Download raw file** if GitHub does not show a player.
+
+| Lesson | What to watch for |
+| --- | --- |
+| [1. Frontend, backend and database](docs/lessons/1.mp4) | Follow a catalog request from the browser to SQLite and back. |
+| [2. Signing in](docs/lessons/2.mp4) | See how password verification leads to a session cookie. |
+| [3. REST APIs](docs/lessons/3.mp4) | Match each HTTP method to a task operation in Relay. |
+| [4. Inside checkout](docs/lessons/4.mp4) | Follow a Folio order through validation and a database transaction. |
+| [5. Live collaboration](docs/lessons/5.mp4) | See how a WebSocket event tells a teammate to refresh the board. |
+
+[Animation source](docs/lessons/render.py) · [Project-specific engineering lessons](#engineering-lessons)
+
 ## Run locally
 
 Use Node.js 26 and npm. Run these commands from the repository root.
@@ -61,3 +75,28 @@ Run `npm test` to exercise real HTTP handlers against an isolated database. Read
 Use one Node 26 process on a host with persistent disk. Install with `npm ci --omit=dev`. Set DB to a private absolute path on that disk, PORT to the internal port and ORIGIN to the exact public HTTPS origin without a trailing slash. Keep the default loopback listener behind a local TLS reverse proxy or set HOST to 0.0.0.0 on an isolated container network. Forward WebSocket upgrades at /live. Start with `npm start`. Check /api/me, registration and logout over HTTPS. Secure cookies depend on the HTTPS origin.
 
 Before public use, configure per-client throttling at the proxy and verify forwarded IP handling. The built-in limiter sees the proxy IP by default. Restrict database access, back up with SQLite's backup API, rehearse restores and introduce versioned migrations before changing an existing schema. Avoid ephemeral filesystems. For multiple instances, move to PostgreSQL and shared rate limits plus shared event delivery. This repository does not include hosted infrastructure, account recovery or production monitoring.
+
+## Engineering lessons
+
+### 1. Identity and access
+
+Start with createApp in core.js. Middleware runs in order. Express parses bounded JSON, checks the origin on writes and resolves a cookie. The auth function stops anonymous requests. Registration uses asynchronous scrypt with a random salt. Login derives the same bytes and compares them with timingSafeEqual. Only a digest of the random session token is persisted. A logout deletes that row.
+
+A signed stateless token can reduce reads but makes immediate revocation harder. Here a database query buys immediate revocation on the next HTTP request. HttpOnly limits script access to the cookie. It cannot prevent a malicious script from making requests, so keep escaping untrusted text in UI templates. In review, distinguish authentication (who is this?) from authorization (may this person act on this record?).
+
+### 2. Model the business rule
+
+Read member and save in routes.js. A user belongs to many projects. A project has many users. Two foreign keys in members express that relationship. The query SELECT 1 FROM members WHERE project=? AND user=? answers a yes/no question without loading an entire team. Bound parameters keep data separate from SQL syntax.
+
+Follow the project guard and then the task guard. Knowing a valid task ID must never grant access through a different board. The database separately rejects a nonmember assignee. A JSON array of usernames would make both validation and renaming harder.
+
+Two editors can read version 1. One saves version 2. The other receives 409 and must reopen the task. This works because the check and update are synchronous in a single process. With multiple writers put the version in the UPDATE predicate and check the affected row count.
+
+### 3. Browser and transport
+
+Open public/ui.js. bind delegates clicks and form submissions from the document, so newly rendered buttons still work. api awaits fetch and checks response.ok. A 409 resolves the fetch promise normally. Network errors reject it. Handle both. In public/app.js trace editor → save → mutate → refresh. POST creates a task, GET reads the board, PATCH updates a subset and DELETE removes it. These are CRUD operations mapped to HTTP resources. WebSockets carry change notices. HTTP still owns writes and the database owns truth. Polling would be simpler but repeatedly fetch unchanged data. For larger boards send scoped changes and paginate comments. WebRTC would serve peer media, which this app does not need.
+
+### 4. Test like a reviewer
+
+Run npm test and inspect app.test.js. Each account keeps its own cookie. Real HTTP and SQL catch mistakes mocked handlers miss. An in-memory database keeps runs independent but cannot prove restart persistence. Test that separately with a disposable file. Try removing the version check locally, run the suite and explain why the stale edit assertion fails. Restore the check before committing. Before shipping, test backups, browser accessibility, peak load and recovery from interrupted connections.
+
